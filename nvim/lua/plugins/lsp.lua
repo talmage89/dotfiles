@@ -14,7 +14,6 @@ return {
     event = "VeryLazy",
     opts = {
       ensure_installed = {
-        "tsgo",
         "eslint-lsp",
         "biome",
         "json-lsp",
@@ -83,7 +82,7 @@ return {
       })
 
       local inlay_hints = {
-        parameterNames = { enabled = "all" },
+        parameterNames = { enabled = "all", suppressWhenArgumentMatchesName = true },
         parameterTypes = { enabled = true },
         variableTypes = { enabled = true },
         propertyDeclarationTypes = { enabled = true },
@@ -91,7 +90,16 @@ return {
         enumMemberValues = { enabled = true },
       }
 
-      vim.lsp.config("tsgo", {
+      -- tsrs is not in the Mason registry: it is installed by hand, pinned, at this path.
+      -- Root on the lockfile, not the nearest tsconfig, so a repo gets one server.
+      vim.lsp.config("tsrs", {
+        cmd = {
+          vim.fs.joinpath(vim.env.HOME, ".local/share/tsrs/node_modules/@tsrs/darwin-arm64/tsrs"),
+          "--lsp",
+          "--stdio",
+        },
+        filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+        root_markers = { { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" }, ".git" },
         settings = {
           typescript = {
             preferences = {
@@ -108,7 +116,7 @@ return {
 
       -- eslint and biome each attach only where their own config file exists,
       -- so enabling both keeps work (eslint) and personal (biome) repos apart.
-      vim.lsp.enable({ "tsgo", "eslint", "biome", "jsonls", "bashls", "marksman", "prismals", "omnisharp" })
+      vim.lsp.enable({ "tsrs", "eslint", "biome", "jsonls", "bashls", "marksman", "prismals", "omnisharp" })
     end,
   },
 }
