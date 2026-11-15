@@ -1,4 +1,4 @@
--- Work repos use eslint + prettier, personal repos use biome. Resolve per
+-- Work repos use eslint + oxfmt, personal repos use biome. Resolve per
 -- buffer so the same config serves both with no manual switch.
 local function uses_biome(bufnr)
   local cached = vim.b[bufnr].uses_biome
@@ -15,6 +15,14 @@ local function biome_or(fallback)
   return function(bufnr)
     return uses_biome(bufnr) and { "biome-check" } or fallback
   end
+end
+
+-- Paramify replaced prettier with oxfmt; worktrees not yet rebased past that
+-- still carry .prettierrc.json and must keep prettier. Exactly one of oxfmt
+-- and prettierd runs per buffer. conform's builtin oxfmt root detection also
+-- matches vite.config.ts, which would catch repos that never adopted oxfmt.
+local function uses_oxfmt(ctx)
+  return vim.fs.root(ctx.dirname, { ".oxfmtrc.json", ".oxfmtrc.jsonc" }) ~= nil
 end
 
 -- prettierd detaches a daemon per working directory and never idles out,
@@ -57,22 +65,32 @@ return {
   },
   opts = {
     formatters_by_ft = {
-      typescript = biome_or({ "eslint_d", "prettierd" }),
-      typescriptreact = biome_or({ "eslint_d", "prettierd" }),
-      javascript = biome_or({ "eslint_d", "prettierd" }),
-      javascriptreact = biome_or({ "eslint_d", "prettierd" }),
-      json = biome_or({ "prettierd" }),
-      jsonc = biome_or({ "prettierd" }),
-      css = biome_or({ "prettierd" }),
+      typescript = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
+      typescriptreact = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
+      javascript = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
+      javascriptreact = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
+      json = biome_or({ "oxfmt", "prettierd" }),
+      jsonc = biome_or({ "oxfmt", "prettierd" }),
+      css = biome_or({ "oxfmt", "prettierd" }),
       -- biome handles neither markdown nor yaml
-      markdown = { "prettierd" },
-      yaml = { "prettierd" },
-      html = { "prettierd" },
+      markdown = { "oxfmt", "prettierd" },
+      yaml = { "oxfmt", "prettierd" },
+      html = { "oxfmt", "prettierd" },
       lua = { "stylua" },
       cs = { "csharpier" },
     },
     formatters = {
-      prettierd = { cwd = prettierd_cwd },
+      oxfmt = {
+        condition = function(_, ctx)
+          return uses_oxfmt(ctx)
+        end,
+      },
+      prettierd = {
+        cwd = prettierd_cwd,
+        condition = function(_, ctx)
+          return not uses_oxfmt(ctx)
+        end,
+      },
       -- conform's builtin targets the csharpier >= 0.30 CLI
       -- (`format --stdin-path`); projects pinning 0.28.x in
       -- .config/dotnet-tools.json need `--write-stdout` instead.
