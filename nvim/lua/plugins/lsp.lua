@@ -114,9 +114,37 @@ return {
         },
       })
 
+      -- ZenStack's language server ships inside the project's own `zenstack`
+      -- package, not Mason, so it runs from there at the project's version.
+      local zenstack_server = "zenstack/language-server/main.js"
+      vim.lsp.config("zenstack", {
+        cmd = function(dispatchers, config)
+          return vim.lsp.rpc.start(
+            { "node", vim.fs.joinpath(config.root_dir, "node_modules", zenstack_server), "--stdio" },
+            dispatchers,
+            { cwd = config.root_dir }
+          )
+        end,
+        filetypes = { "zmodel" },
+        -- Its formatter ignores tabSize and reindents 4-space schemas to 2,
+        -- rewriting nearly every line on save.
+        on_init = function(client)
+          client.server_capabilities.documentFormattingProvider = false
+          client.server_capabilities.documentRangeFormattingProvider = false
+        end,
+        root_dir = function(bufnr, on_dir)
+          local root = vim.fs.root(bufnr, function(name, path)
+            return name == "node_modules" and vim.uv.fs_stat(vim.fs.joinpath(path, name, zenstack_server)) ~= nil
+          end)
+          if root then
+            on_dir(root)
+          end
+        end,
+      })
+
       -- eslint and biome each attach only where their own config file exists,
       -- so enabling both keeps work (eslint) and personal (biome) repos apart.
-      vim.lsp.enable({ "tsrs", "eslint", "biome", "jsonls", "bashls", "marksman", "prismals", "omnisharp" })
+      vim.lsp.enable({ "tsrs", "eslint", "biome", "jsonls", "bashls", "marksman", "prismals", "zenstack", "omnisharp" })
     end,
   },
 }

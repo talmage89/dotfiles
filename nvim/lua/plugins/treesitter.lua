@@ -5,6 +5,9 @@ return {
   build = ":TSUpdate",
   config = function()
     vim.treesitter.language.register("json", "jsonc")
+    -- ZModel is a Prisma superset with no parser of its own. Its policy
+    -- expressions parse as errors; the ZenStack server's semantic tokens cover them.
+    vim.treesitter.language.register("prisma", "zmodel")
 
     require("nvim-treesitter").install({
       "typescript",

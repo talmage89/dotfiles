@@ -50,6 +50,8 @@ o.cmdheight = 0
 
 vim.g.have_nerd_font = true
 
+vim.filetype.add({ extension = { zmodel = "zmodel" } })
+
 local function tabline()
   local pieces = {}
   for i = 1, vim.fn.tabpagenr("$") do
