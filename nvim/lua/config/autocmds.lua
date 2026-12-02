@@ -27,6 +27,18 @@ autocmd("FileType", {
   end,
 })
 
+-- ZenStack's formatter indents by the tab size the editor sends, and schemas
+-- are written at 4; at the global 2 it would reindent every line on save.
+autocmd("FileType", {
+  group = augroup("zmodel_indent", { clear = true }),
+  pattern = "zmodel",
+  callback = function(event)
+    vim.bo[event.buf].shiftwidth = 4
+    vim.bo[event.buf].tabstop = 4
+    vim.bo[event.buf].softtabstop = 4
+  end,
+})
+
 local cmdheight_group = augroup("cmdheight_toggle", { clear = true })
 autocmd("CmdlineEnter", {
   group = cmdheight_group,

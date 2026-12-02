@@ -126,12 +126,6 @@ return {
           )
         end,
         filetypes = { "zmodel" },
-        -- Its formatter ignores tabSize and reindents 4-space schemas to 2,
-        -- rewriting nearly every line on save.
-        on_init = function(client)
-          client.server_capabilities.documentFormattingProvider = false
-          client.server_capabilities.documentRangeFormattingProvider = false
-        end,
         root_dir = function(bufnr, on_dir)
           local root = vim.fs.root(bufnr, function(name, path)
             return name == "node_modules" and vim.uv.fs_stat(vim.fs.joinpath(path, name, zenstack_server)) ~= nil
