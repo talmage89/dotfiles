@@ -312,7 +312,7 @@ local lsp_jumps = {
   { key = "gD", method = "declaration", label = "declaration" },
   { key = "gi", method = "implementation", label = "implementation" },
   { key = "gy", method = "type_definition", label = "type definition" },
-  { key = "gr", method = "references", label = "references", pick = true },
+  { key = "grr", method = "references", label = "references", pick = true },
 }
 
 local function lsp_jump(spec)

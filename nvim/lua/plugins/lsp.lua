@@ -61,10 +61,8 @@ return {
           end
           map("n", "gd", vim.lsp.buf.definition, "LSP: definition")
           map("n", "gD", vim.lsp.buf.declaration, "LSP: declaration")
-          map("n", "gr", vim.lsp.buf.references, "LSP: references")
           map("n", "gi", vim.lsp.buf.implementation, "LSP: implementation")
           map("n", "gy", vim.lsp.buf.type_definition, "LSP: type definition")
-          map("n", "K", vim.lsp.buf.hover, "LSP: hover docs")
           map("n", "<leader>rn", vim.lsp.buf.rename, "LSP: rename symbol")
           map("n", "<leader>ca", vim.lsp.buf.code_action, "LSP: code action")
           map("x", "<leader>ca", vim.lsp.buf.code_action, "LSP: code action")

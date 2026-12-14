@@ -566,7 +566,7 @@ LSP to the same language servers.
                    |
    Your config:  vim.lsp.config + vim.lsp.enable
                    |
-              Your keymaps (gd, K, gr, ...)
+              Your keymaps (gd, K, grr, ...)
 ```
 
 The language server is a separate process — for TypeScript that's
@@ -597,7 +597,7 @@ those become available to Neovim. Run `:Mason` for the UI; in there,
 |---|---|
 | `gd` | Go to definition (jump-to-def) |
 | `gD` | Go to declaration (usually = definition in JS) |
-| `gr` | List references (where is this symbol used?) |
+| `grr` | List references (where is this symbol used?) |
 | `gi` | Go to implementation (for interfaces) |
 | `gy` | Go to type definition |
 | `K` | Hover docs in a floating window |
@@ -812,7 +812,7 @@ Inside diffview:
 | `<CR>` | Open the selected file in the diff view |
 | `q` | Close diffview |
 
-On the new-side (right) pane, full LSP is active. `gd`, `gr`, `K`,
+On the new-side (right) pane, full LSP is active. `gd`, `grr`, `K`,
 `<space>ca` all work. The old-side (left) pane is a read-only git-blob
 buffer; LSP can't attach there because the file isn't on disk.
 
@@ -1198,7 +1198,7 @@ is per-window.
 | `:cdo s/OLD/NEW/g \| update` | Multi-file substitute + save |
 | `:lopen` etc. | Location list versions |
 
-`gr` (LSP references) populates the quickfix. snacks.picker can send
+`grr` (LSP references) populates the quickfix. snacks.picker can send
 its results to the quickfix with `<C-q>`.
 
 ### Command-line history and editing
