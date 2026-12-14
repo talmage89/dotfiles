@@ -83,7 +83,7 @@ end
 
 return function()
   local PathLib = require("diffview.path").PathLib
-  local uv = vim.loop
+  local uv = vim.uv
 
   patch_untracked_files()
 

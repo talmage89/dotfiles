@@ -35,8 +35,6 @@ return {
       "saghen/blink.cmp",
     },
     config = function()
-      local capabilities = require("blink.cmp").get_lsp_capabilities()
-
       vim.diagnostic.config({
         virtual_text = { prefix = "●", spacing = 2 },
         severity_sort = true,
@@ -73,10 +71,6 @@ return {
             vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
           end, "Toggle inlay hints")
         end,
-      })
-
-      vim.lsp.config("*", {
-        capabilities = capabilities,
       })
 
       local inlay_hints = {
