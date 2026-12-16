@@ -54,8 +54,6 @@ map("n", "<leader>bs", send_buffer_to_other_window, { desc = "Send buffer to oth
 map("i", "<M-BS>", "<C-w>", { desc = "Delete word backward (Opt+BS)" })
 map("c", "<M-BS>", "<C-w>", { desc = "Delete word backward (Opt+BS)" })
 
-map("i", "jk", "<Esc>", { desc = "Exit insert mode" })
-
 local function yank_path(modifier, label)
   return function()
     local path = vim.fn.expand("%" .. modifier)
