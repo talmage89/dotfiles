@@ -1,5 +1,6 @@
--- Work repos use eslint + oxfmt, personal repos use biome. Resolve per
--- buffer so the same config serves both with no manual switch.
+-- Personal repos use biome; others use some mix of eslint, oxlint, oxfmt
+-- and prettier. Resolve per buffer from each tool's own config file so the
+-- same config serves them all with no manual switch.
 local function uses_biome(bufnr)
   local cached = vim.b[bufnr].uses_biome
   if cached ~= nil then
@@ -23,6 +24,15 @@ end
 -- matches vite.config.ts, which would catch repos that never adopted oxfmt.
 local function uses_oxfmt(ctx)
   return vim.fs.root(ctx.dirname, { ".oxfmtrc.json", ".oxfmtrc.jsonc" }) ~= nil
+end
+
+-- conform's builtin eslint_d runs from any package.json and errors on every
+-- save where no eslint config exists, as in Paramify since it moved to oxlint.
+---@param config_files string[]
+local function config_root(config_files)
+  return function(_, ctx)
+    return vim.fs.root(ctx.dirname, config_files)
+  end
 end
 
 -- prettierd detaches a daemon per working directory and never idles out,
@@ -65,10 +75,10 @@ return {
   },
   opts = {
     formatters_by_ft = {
-      typescript = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
-      typescriptreact = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
-      javascript = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
-      javascriptreact = biome_or({ "eslint_d", "oxfmt", "prettierd" }),
+      typescript = biome_or({ "eslint_d", "oxlint", "oxfmt", "prettierd" }),
+      typescriptreact = biome_or({ "eslint_d", "oxlint", "oxfmt", "prettierd" }),
+      javascript = biome_or({ "eslint_d", "oxlint", "oxfmt", "prettierd" }),
+      javascriptreact = biome_or({ "eslint_d", "oxlint", "oxfmt", "prettierd" }),
       json = biome_or({ "oxfmt", "prettierd" }),
       jsonc = biome_or({ "oxfmt", "prettierd" }),
       css = biome_or({ "oxfmt", "prettierd" }),
@@ -80,6 +90,27 @@ return {
       cs = { "csharpier" },
     },
     formatters = {
+      eslint_d = {
+        cwd = config_root({
+          "eslint.config.js",
+          "eslint.config.mjs",
+          "eslint.config.cjs",
+          "eslint.config.ts",
+          "eslint.config.mts",
+          "eslint.config.cts",
+          ".eslintrc.js",
+          ".eslintrc.cjs",
+          ".eslintrc.json",
+          ".eslintrc.yaml",
+          ".eslintrc.yml",
+          ".eslintrc",
+        }),
+        require_cwd = true,
+      },
+      oxlint = {
+        cwd = config_root({ ".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts" }),
+        require_cwd = true,
+      },
       oxfmt = {
         condition = function(_, ctx)
           return uses_oxfmt(ctx)

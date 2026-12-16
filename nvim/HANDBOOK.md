@@ -591,6 +591,11 @@ Mason installs the binaries to `~/.local/share/nvim/mason/bin/` and
 those become available to Neovim. Run `:Mason` for the UI; in there,
 `i` to install, `u` to update, `X` to uninstall.
 
+Linter servers attach only where the project has their config:
+`eslint` beside an ESLint config, `biome` beside `biome.json`, and
+`oxlint` beside `.oxlintrc.json`. oxlint is not from Mason; it runs
+from the project's own `node_modules`.
+
 ### The keymaps (defined in `lua/plugins/lsp.lua`)
 
 | Keys | Effect |
@@ -760,14 +765,20 @@ Format-on-save engine. Formatters by filetype:
 
 | Filetype | Formatters (run in order) |
 |---|---|
-| `typescript`, `typescriptreact`, `javascript`, `javascriptreact` | `eslint_d` → `prettierd` |
-| `json`, `jsonc`, `markdown`, `yaml`, `html`, `css` | `prettierd` |
+| `typescript`, `typescriptreact`, `javascript`, `javascriptreact` | `eslint_d` → `oxlint` → `oxfmt` → `prettierd` |
+| `json`, `jsonc`, `css` | `oxfmt` → `prettierd` |
+| `markdown`, `yaml`, `html` | `oxfmt` → `prettierd` |
 | `lua` | `stylua` |
+| `cs` | `csharpier` |
 
-On `:w`, conform runs the formatter chain. ESLint auto-fixes first,
-then prettier reflows. Daemon variants (`eslint_d`, `prettierd`) are
-used for speed — they keep a long-running process so each save is
-near-instant.
+On `:w`, conform runs the chain, skipping any tool the project has not
+configured: `eslint_d` runs only beside an ESLint config, `oxlint`
+beside `.oxlintrc.json`, `oxfmt` beside `.oxfmtrc.json`, and
+`prettierd` only where oxfmt is absent. Lint fixes come first, then the
+formatter reflows. In a project with `biome.json`, every filetype biome
+handles (all but markdown, yaml and html) runs `biome-check` alone.
+`eslint_d` and `prettierd` are daemons for speed; oxlint and oxfmt are
+fast enough to start fresh on each save.
 
 Manual / control:
 

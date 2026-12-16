@@ -128,9 +128,24 @@ return {
         end,
       })
 
-      -- eslint and biome each attach only where their own config file exists,
-      -- so enabling both keeps work (eslint) and personal (biome) repos apart.
-      vim.lsp.enable({ "tsrs", "eslint", "biome", "jsonls", "bashls", "marksman", "prismals", "zenstack", "omnisharp" })
+      -- lspconfig's oxlint, unlike its eslint, starts rootless outside an
+      -- oxlint project and spawns an `oxlint` from PATH that is not installed.
+      vim.lsp.config("oxlint", { workspace_required = true })
+
+      -- eslint, oxlint and biome each attach only where their own config file
+      -- exists, so enabling all three keeps every repo on its own linter.
+      vim.lsp.enable({
+        "tsrs",
+        "eslint",
+        "oxlint",
+        "biome",
+        "jsonls",
+        "bashls",
+        "marksman",
+        "prismals",
+        "zenstack",
+        "omnisharp",
+      })
     end,
   },
 }
